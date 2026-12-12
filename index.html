@@ -18,6 +18,48 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("service-worker.js");
 }
 </script>
+<div style="position: fixed; bottom: 15px; left: 15px; z-index: 9999; display: flex; gap: 8px;">
+  <button onclick="exporterKalonLex()" style="padding: 10px 14px; background: #1e88e5; color: white; border: none; border-radius: 8px; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">
+    💾 Exporter
+  </button>
+  <button onclick="document.getElementById('importFile').click()" style="padding: 10px 14px; background: #2e7d32; color: white; border: none; border-radius: 8px; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">
+    📂 Importer
+  </button>
+  <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importerKalonLex(event)">
+</div>
+
+<script>
+function exporterKalonLex() {
+  const data = localStorage.getItem("kalonlex_mobile") || "[]";
+  const blob = new Blob([data], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "kalonlex_mobile_backup.json";
+  a.click();
+}
+
+function importerKalonLex(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (Array.isArray(imported)) {
+        localStorage.setItem("kalonlex_mobile", JSON.stringify(imported));
+        loadLexicon();
+        alert(imported.length + " mots importés avec succès !");
+      } else {
+        alert("Format de fichier invalide.");
+      }
+    } catch (err) {
+      alert("Erreur lors de la lecture du fichier.");
+    }
+  };
+  reader.readAsText(file);
+}
+</script>
 
 <body>
     <div class="app-container">
