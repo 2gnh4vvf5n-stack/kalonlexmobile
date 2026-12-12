@@ -1,4 +1,4 @@
-const CACHE_NAME = "kalonlex-cache-v2";
+const CACHE_NAME = "kalonlex-cache-v3";
 const FILES_TO_CACHE = [
     "/",
     "/index.html",
@@ -8,8 +8,9 @@ const FILES_TO_CACHE = [
     "/assets/icon-1024.png"
 ];
 
-// Installation du SW
+// Installation du SW (force l'activation immédiate)
 self.addEventListener("install", (event) => {
+    self.skipWaiting();
     event.waitUntil(
         caches.open(CACHE_NAME).then(cache => {
             return cache.addAll(FILES_TO_CACHE);
@@ -17,7 +18,7 @@ self.addEventListener("install", (event) => {
     );
 });
 
-// Activation
+// Activation (supprime l'ancien cache et prend le contrôle tout de suite)
 self.addEventListener("activate", (event) => {
     event.waitUntil(
         caches.keys().then(keys =>
@@ -28,15 +29,22 @@ self.addEventListener("activate", (event) => {
                     }
                 })
             )
-        )
+        ).then(() => self.clients.claim())
     );
 });
 
-// Fetch offline
+// Fetch : priorité au réseau, cache en secours hors-ligne
 self.addEventListener("fetch", (event) => {
     event.respondWith(
-        caches.match(event.request).then(response => {
-            return response || fetch(event.request);
-        })
+        fetch(event.request)
+            .then(response => {
+                const responseClone = response.clone();
+                caches.open(CACHE_NAME).then(cache => {
+                    cache.put(event.request, responseClone);
+                });
+                return response;
+            })
+            .catch(() => caches.match(event.request))
     );
 });
+
