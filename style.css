@@ -391,3 +391,8 @@ select {
     80% { opacity: 1; }
     100% { opacity: 0; transform: translateX(-50%) translateY(-6px); }
 }
+/* Cache la liste pendant qu'on ajoute ou modifie un mot pour garder le formulaire compact */
+#tab-lexicon:has(#formView.active) .word-list-container,
+#tab-lexicon:has(#formView.active) .list-toolbar {
+  display: none;
+}
